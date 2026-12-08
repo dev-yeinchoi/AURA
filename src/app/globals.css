@@ -102,8 +102,8 @@ html,body{height:100%;overflow:hidden}
 .preview-setup label{display:grid;grid-template-columns:130px minmax(0,1fr);gap:18px;align-items:center}
 .preview-setup select{width:100%;min-width:0}
 .workspace[data-stage="consent"]{overflow-y:auto}
-.workspace[data-stage="consent"] .document{flex:none;min-height:400px}
-.workspace[data-stage="consent"] .document-frame{min-height:300px}
+.workspace[data-stage="consent"] .document{flex:none;min-height:320px}
+.workspace[data-stage="consent"] .document-frame{min-height:220px}
 .publication-consent{gap:10px 24px}
 .publication-consent p{width:100%;font-size:13px;line-height:1.5}
 .consent-entry{overflow-y:auto}
