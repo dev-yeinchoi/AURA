@@ -137,6 +137,7 @@ export type Database = {
       }
       consent_records: {
         Row: {
+          publication_consent: boolean | null
           consent_ms: number
           consent_sha256: string
           decided_at: string
@@ -147,6 +148,7 @@ export type Database = {
           participant_id: string
         }
         Insert: {
+          publication_consent?: boolean | null
           consent_ms: number
           consent_sha256: string
           decided_at?: string
@@ -157,6 +159,7 @@ export type Database = {
           participant_id: string
         }
         Update: {
+          publication_consent?: boolean | null
           consent_ms?: number
           consent_sha256?: string
           decided_at?: string
@@ -594,6 +597,17 @@ export type Database = {
           p_document_version: string
           p_information_ms: number
           p_participant_id: string
+        }
+        Returns: undefined
+      }
+      record_online_consent_with_publication: {
+        Args: {
+          p_consent_ms: number
+          p_decision: string
+          p_document_version: string
+          p_information_ms: number
+          p_participant_id: string
+          p_publication_consent: boolean | null
         }
         Returns: undefined
       }

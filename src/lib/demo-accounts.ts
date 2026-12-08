@@ -8,3 +8,9 @@ export const demoAccounts: Record<string, {group:string; authority:Authority; ex
   "DM-005": {group:"G5",authority:"high",explanation:"fi"},
   "DM-006": {group:"G6",authority:"high",explanation:"case"},
 };
+
+export const demoIdentity = {
+  phoneLast4: "0031",
+  maskedName: "최*인",
+  maskedPhone: "010-****-0031",
+} as const;

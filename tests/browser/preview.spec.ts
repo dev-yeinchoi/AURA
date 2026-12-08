@@ -7,7 +7,7 @@ test("설문, 두 라운드, 재접속, 잠금, 종료 흐름",async({page})=>{
  await page.clock.install();await page.goto("/");await expect(page.getByRole("button",{name:"실험 시작",exact:true})).toBeDisabled();
  await capture(page,{path:"test-results/entry-1440.png",fullPage:true});
  await page.goto("/preview");await page.getByLabel("Authority").selectOption("high");await page.getByLabel("Explanation").selectOption("case");await page.getByRole("button",{name:"미리보기 시작"}).click();
- await page.getByRole("button",{name:"동의서 확인"}).click();await page.getByRole("radio",{name:"동의하고 참여"}).check();await page.getByRole("button",{name:"다음",exact:true}).click();
+ await page.getByRole("button",{name:"동의서 확인"}).click();await page.getByRole("radio",{name:"동의합니다. (연구 참여)"}).check();await page.getByRole("button",{name:"다음",exact:true}).click();
  await expect(page.locator(".demographic-options")).toHaveCount(3);
  expect(await page.locator(".demographic-options").nth(1).evaluate(el=>getComputedStyle(el).gridTemplateColumns.split(" ").length)).toBe(3);
  await page.locator(".survey-container").hover();await page.mouse.wheel(0,900);
@@ -48,15 +48,21 @@ test("6개 설명/권위 조건 및 노트북 화면에서 가로 넘침 없음"
  await page.setViewportSize({width:1366,height:768});await page.reload();await expect(page.locator(".app-header")).toHaveCount(1);await capture(page,{path:"test-results/case-1366.png"});
  expect(await page.locator("img").evaluateAll(imgs=>imgs.every(img=>(img as HTMLImageElement).complete&&(img as HTMLImageElement).naturalWidth>0))).toBe(true);
 });
-test("DM-001~DM-006은 전화번호 없이 해당 G조건 데모로 연결",async({page})=>{
+test("DM-001~DM-006은 전화번호와 마스킹된 본인 정보 확인 후 해당 G조건 데모로 연결",async({page})=>{
  for(let index=1;index<=6;index++){
   const code=`DM-${String(index).padStart(3,"0")}`;
   await page.goto("/");
   await page.getByLabel("참가자 번호").fill(code);
-  await expect(page.getByLabel("휴대전화 번호 뒤 4자리")).toHaveCount(0);
-  await page.getByRole("button",{name:`G${index} 데모 열기`}).click();
+  if(index===1){await page.getByLabel("휴대전화 번호 뒤 4자리").fill("9999");await page.getByRole("button",{name:"정보 확인"}).click();await expect(page.getByRole("heading",{name:"본인 정보 확인"})).toHaveCount(0);}
+  await page.getByLabel("휴대전화 번호 뒤 4자리").fill("0031");
+  await page.getByRole("button",{name:"정보 확인"}).click();
+  await expect(page.getByRole("heading",{name:"본인 정보 확인"})).toBeVisible();
+  await expect(page.getByText("최*인")).toBeVisible();
+  await expect(page.getByText("010-****-0031")).toBeVisible();
+  await page.getByRole("button",{name:"확인, 본인 정보가 맞습니다"}).click();
   await expect(page).toHaveURL(new RegExp(`account=${code}`));
   await expect(page.getByRole("heading",{name:`AURA 화면 데모 · G${index}`})).toBeVisible();
+  expect((await page.locator(".preview-setup").boundingBox())!.width).toBeLessThanOrEqual(721);
   await expect(page.getByLabel("Authority")).toBeDisabled();
   await expect(page.getByLabel("Explanation")).toBeDisabled();
   await page.getByRole("button",{name:"화면 데모 시작"}).click();
@@ -68,7 +74,10 @@ test("DM-001~DM-006은 전화번호 없이 해당 G조건 데모로 연결",asyn
   await expect(page.getByRole("heading",{name:"연구 참여 동의서"}).first()).toBeVisible();
   await expect(page.locator(".document-frame")).toHaveAttribute("src",`/api/demo-document/consent?account=${code}`);
   await expect(page.getByRole("button",{name:"다음",exact:true})).toBeDisabled();
-  await page.getByRole("radio",{name:"동의하고 참여"}).check();
+  await expect(page.getByText("익명화된 연구자료의 학술적 공개에 관한 동의 (선택)")).toBeVisible();
+  await expect(page.getByText("해당 항목에 동의하지 않더라도 연구 참여 및 참여 보상에는 전혀 영향을 미치지 않습니다.")).toBeVisible();
+  expect(await page.getByRole("radio",{name:"동의합니다.",exact:true}).count()).toBe(1);
+  await page.getByRole("radio",{name:"동의합니다. (연구 참여)"}).check();
   await page.getByRole("button",{name:"다음",exact:true}).click();
   await expect(page.locator(".workspace")).toHaveAttribute("data-stage","demographics");
  }
